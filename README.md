@@ -64,111 +64,55 @@ The project ships with three interfaces: a **Streamlit web UI**, a **FastAPI RES
 
 ## 📁 Project Structure
 
-```
+```text
 AI Video Assistant/
-├── .pytest_cache/
-│   ├── v/
-│   │   └── cache/
-│   │       ├── lastfailed
-│   │       └── nodeids
-│   ├── .gitignore
-│   ├── CACHEDIR.TAG
-│   └── README.md
 │
-├── backend/
-│   ├── api/
-│   │   ├── routes/
-│   │   │   ├── __init__.py
-│   │   │   ├── analysis.py
-│   │   │   ├── health.py
-│   │   │   ├── history.py
-│   │   │   ├── pipeline.py
-│   │   │   ├── rag.py
-│   │   │   └── transcription.py
-│   │   ├── __init__.py
-│   │   ├── app.py
-│   │   └── deps.py
-│   │
-│   ├── core/
-│   │   ├── __init__.py
-│   │   ├── audio_processor.py
-│   │   ├── extractor.py
-│   │   ├── rag_engine.py
-│   │   ├── summarizer.py
-│   │   ├── transcriber.py
-│   │   └── vector_store.py
-│   │
-│   ├── data/
-│   │   └── history.db
-│   │
-│   ├── db/
-│   │   ├── __init__.py
-│   │   ├── database.py
-│   │   ├── models.py
-│   │   └── repository.py
-│   │
-│   ├── schemas/
-│   │   ├── __init__.py
-│   │   ├── analysis.py
-│   │   ├── audio.py
-│   │   ├── history.py
-│   │   ├── pipeline.py
-│   │   ├── rag.py
-│   │   └── responses.py
-│   │
-│   ├── tests/
-│   │   ├── __init__.py
-│   │   ├── conftest.py
-│   │   ├── test_api.py
-│   │   └── test_history_and_rag.py
-│   │
-│   ├── utils/
-│   │   ├── __init__.py
-│   │   └── llm.py
-│   │
-│   ├── vector_db/
-│   │   ├── 1f4328b4-e83a-4566-9f7e-950be6ef1ae7/
-│   │   │   ├── data_level0.bin
-│   │   │   ├── header.bin
-│   │   │   ├── length.bin
-│   │   │   └── link_lists.bin
-│   │   └── chroma.sqlite3
-│   │
-│   ├── .dockerignore
-│   ├── cli.py
-│   ├── Dockerfile
-│   └── requirements.txt
+├── api/                        # FastAPI application
+│   ├── app.py                  # App factory, exception handlers, router registration
+│   ├── deps.py                 # Shared dependencies (cached LLM, in-memory RAG sessions)
+│   └── routes/
+│       ├── health.py           # GET  /api/v1/health
+│       ├── pipeline.py         # POST /api/v1/pipeline         (full pipeline)
+│       ├── transcription.py    # POST /api/v1/transcribe        (transcribe only)
+│       ├── analysis.py         # POST /api/v1/summarize|title|extract/*
+│       └── rag.py              # POST /api/v1/rag/index|query
 │
-├── frontend/
-│   ├── ui/
-│   │   ├── pages/
-│   │   │   ├── about.css
-│   │   │   ├── about_page.py
-│   │   │   ├── dashboard.css
-│   │   │   ├── dashboard_page.py
-│   │   │   ├── history.css
-│   │   │   └── history_page.py
-│   │   ├── __init__.py
-│   │   ├── components.py
-│   │   ├── styles.css
-│   │   └── styles.py
-│   │
-│   ├── .dockerignore
-│   ├── api_client.py
-│   ├── Dockerfile
-│   ├── main.py
-│   ├── README_UI.md
-│   └── requirements.txt
+├── core/                       # Pipeline stages (the "engine")
+│   ├── audio_processor.py      # Download, convert to WAV, chunk audio
+│   ├── transcriber.py          # Whisper & Sarvam STT integration
+│   ├── summarizer.py           # Map-reduce summarization + title generation
+│   ├── extractor.py            # Action items, decisions, questions extraction
+│   ├── rag_engine.py           # RAG chain: build, load, query
+│   └── vector_store.py         # ChromaDB: build, load, retriever factory
 │
-├── plans/
-│   ├── prd.json
-│   └── progress.txt
+├── frontend/                   # Streamlit web interface
+│   ├── main.py                 # App entry point, page routing, session state
+│   ├── api_client.py           # HTTP client for the FastAPI backend
+│   └── ui/
+│       ├── components.py       # Reusable HTML/Streamlit components
+│       ├── styles.py           # CSS loader (light + dark mode)
+│       └── styles.css          # Full custom stylesheet
 │
-├── .env
-├── .gitignore
-├── docker-compose.yml
-└── README.md                # ChromaDB persistent storage (auto-created)
+├── schemas/                    # Pydantic models
+│   ├── audio.py                # AudioProcessRequest, TranscribeRequest
+│   ├── analysis.py             # SummarizeRequest, MeetingAnalysisResult
+│   ├── pipeline.py             # PipelineInput
+│   ├── rag.py                  # IndexTranscriptRequest, QueryRequest
+│   └── responses.py            # API response models
+│
+├── utils/
+│   └── llm.py                  # LLM factory (Groq → Mistral → error)
+│
+├── tests/
+│   └── test_api.py             # Offline API tests
+│
+├── cli.py                      # Standalone CLI entry point
+├── requirements.txt            # Python dependencies
+├── .env                        # Environment variables (not committed)
+└── vector_db/                  # ChromaDB persistent storage (auto-created)
 ```
+
+---
 
 ## 🏗 Architecture & Workflow
 
