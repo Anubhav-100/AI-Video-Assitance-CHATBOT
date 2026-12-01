@@ -107,9 +107,6 @@ AI Video Assistant/
 │   │   ├── models.py
 │   │   └── repository.py
 │   │
-│   ├── downloads/
-│   │   └── देवर्षि नारद की गुप्त योजना.wav
-│   │
 │   ├── schemas/
 │   │   ├── __init__.py
 │   │   ├── analysis.py
