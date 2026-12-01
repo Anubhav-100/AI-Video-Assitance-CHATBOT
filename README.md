@@ -39,6 +39,14 @@ The project ships with three interfaces: a **Streamlit web UI**, a **FastAPI RES
 
 ---
 
+## 🌐 Live Demo
+
+**Try the application here:** [AI Video Assistant – Live Demo](https://ai-video-chatbot.onrender.com/)
+
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://ai-video-chatbot.onrender.com/)
+
+---
+
 ## 🛠 Tech Stack
 
 | Layer | Technology |
